@@ -78,8 +78,9 @@ export default function PillSplitter() {
   }, [])
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    if (e.button !== 0) return // Only handle left click
+        setDragSplit(false)
 
+    if (e.button !== 0) return // Only handle left click
     const rect = containerRef.current?.getBoundingClientRect()
     if (!rect) return
 
@@ -117,8 +118,10 @@ export default function PillSplitter() {
   }, [pills])
 
 const handleMouseMove = useCallback((e: React.MouseEvent) => {
-  if (!dragState.isDragging) return;
+  setDragSplit(true)
 
+  if (!dragState.isDragging) return;
+  
   const rect = containerRef.current?.getBoundingClientRect();
   if (!rect) return;
 
@@ -168,6 +171,7 @@ const handleMouseMove = useCallback((e: React.MouseEvent) => {
 
 
  const handleMouseUp = useCallback(() => {
+   if(dragSplit) return;
   if (dragState.isDragging && dragState.dragType === 'draw') {
     // Finalize the drawn pill (if any)
     setPills((prev) =>

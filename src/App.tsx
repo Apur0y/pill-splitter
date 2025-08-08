@@ -1,4 +1,4 @@
-import Draging from "./components/Draging"
+
 import PillSplitter from "./PillSplitter"
 
 function App() {
