@@ -52,6 +52,8 @@ export default function PillSplitter() {
     offsetX: 0,
     offsetY: 0
   })
+  const [dragSplit,setDragSplit]=useState(false);
+
   const containerRef = useRef<HTMLDivElement>(null)
   const pillIdRef = useRef(0);
 
@@ -114,34 +116,38 @@ export default function PillSplitter() {
     }
   }, [pills])
 
-  const handleMouseMove = useCallback((e: React.MouseEvent) => {
-    if (!dragState.isDragging) return
+const handleMouseMove = useCallback((e: React.MouseEvent) => {
+  if (!dragState.isDragging) return;
 
-    const rect = containerRef.current?.getBoundingClientRect()
-    if (!rect) return
+  const rect = containerRef.current?.getBoundingClientRect();
+  if (!rect) return;
 
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
 
-    if (dragState.dragType === 'move' && dragState.pillId) {
-      // Move existing pill
-      setPills(prev => prev.map(pill => 
+  if (dragState.dragType === 'move' && dragState.pillId) {
+    // Move existing pill
+    setPills((prev) =>
+      prev.map((pill) =>
         pill.id === dragState.pillId
           ? { ...pill, x: x - dragState.offsetX, y: y - dragState.offsetY }
           : pill
-      ))
-    } else if (dragState.dragType === 'draw') {
-      // Update drawing pill
-      const width = Math.abs(x - dragState.startX)
-      const height = Math.abs(y - dragState.startY)
-      const pillX = Math.min(x, dragState.startX)
-      const pillY = Math.min(y, dragState.startY)
+      )
+    );
+  } else if (dragState.dragType === 'draw') {
+    // Update drawing pill
+    const width = Math.abs(x - dragState.startX);
+    const height = Math.abs(y - dragState.startY);
+    const pillX = Math.min(x, dragState.startX);
+    const pillY = Math.min(y, dragState.startY);
 
-      if (width >= MIN_PILL_SIZE && height >= MIN_PILL_SIZE) {
-        const tempPillId = -1
-        setPills(prev => {
-          const filtered = prev.filter(p => p.id !== tempPillId)
-          return [...filtered, {
+    if (width >= MIN_PILL_SIZE && height >= MIN_PILL_SIZE) {
+      const tempPillId = -1;
+      setPills((prev) => {
+        const filtered = prev.filter((p) => p.id !== tempPillId);
+        return [
+          ...filtered,
+          {
             id: tempPillId,
             x: pillX,
             y: pillY,
@@ -151,32 +157,35 @@ export default function PillSplitter() {
             topLeftRadius: BORDER_RADIUS,
             topRightRadius: BORDER_RADIUS,
             bottomLeftRadius: BORDER_RADIUS,
-            bottomRightRadius: BORDER_RADIUS
-          }]
-        })
-      }
+            bottomRightRadius: BORDER_RADIUS,
+          },
+        ];
+      });
     }
-  }, [dragState])
+  }
+}, [dragState]);
 
-  const handleMouseUp = useCallback(() => {
-    if (dragState.isDragging && dragState.dragType === 'draw') {
-      // Finalize the drawn pill
-      setPills(prev => prev.map(pill => 
+
+
+ const handleMouseUp = useCallback(() => {
+  if (dragState.isDragging && dragState.dragType === 'draw') {
+    // Finalize the drawn pill (if any)
+    setPills((prev) =>
+      prev.map((pill) =>
         pill.id === -1
           ? { ...pill, id: generateId() }
           : pill
-      ))
-    }
+      )
+    );
+  }
 
-    setDragState({
-      isDragging: false,
-      dragType: 'draw',
-      startX: 0,
-      startY: 0,
-      offsetX: 0,
-      offsetY: 0
-    })
-  }, [dragState])
+  // After dragging, prevent split behavior
+  setDragState({
+    ...dragState,
+    isDragging: false, // Stop the dragging state
+  });
+}, [dragState]);
+
 
   const splitPill = (pill: Pill, splitX: number, splitY: number): Pill[] => {
     const parts: Pill[] = [];
@@ -335,36 +344,41 @@ export default function PillSplitter() {
     return parts.length > 0 ? parts : [pill];
   };
 
-  const handleClick = useCallback((e: React.MouseEvent) => {
+const handleClick = useCallback(
+  (e: React.MouseEvent) => {
     // Only handle single clicks for splitting (not during drag)
-    if (dragState?.isDragging) return "hu"
+    if (dragState.isDragging) return;
 
-    const rect = containerRef.current?.getBoundingClientRect()
-    if (!rect) return
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
 
-    const clickX = e.clientX - rect.left
-    const clickY = e.clientY - rect.top
+    const clickX = e.clientX - rect.left;
+    const clickY = e.clientY - rect.top;
 
     // Split pills that intersect with the split lines
-    setPills(prev => {
-      const newPills: Pill[] = []
+    setPills((prev) => {
+      const newPills: Pill[] = [];
 
-      prev.forEach(pill => {
-        const intersectsVertical = clickX >= pill.x && clickX <= pill.x + pill.width
-        const intersectsHorizontal = clickY >= pill.y && clickY <= pill.y + pill.height
+      prev.forEach((pill) => {
+        const intersectsVertical = clickX >= pill.x && clickX <= pill.x + pill.width;
+        const intersectsHorizontal = clickY >= pill.y && clickY <= pill.y + pill.height;
 
         if (intersectsVertical || intersectsHorizontal) {
           // Split the pill
           newPills.push(...splitPill(pill, clickX, clickY));
         } else {
           // No intersection, keep the pill
-          newPills.push(pill)
+          newPills.push(pill);
         }
-      })
+      });
 
-      return newPills
-    })
-  }, [dragState.isDragging])
+      return newPills;
+    });
+  },
+  [dragState.isDragging]
+);
+
+
 
   return (
     <div className="w-full h-screen bg-gray-100 relative overflow-hidden">
