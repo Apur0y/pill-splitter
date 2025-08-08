@@ -52,7 +52,10 @@ export default function PillSplitter() {
     offsetX: 0,
     offsetY: 0
   })
-  const [dragSplit,setDragSplit]=useState(false);
+const [isMoved, setIsMoved] = useState(false)
+const [startX, setStartX] = useState(0)
+const [startY, setStartY] = useState(0)
+
 
   const containerRef = useRef<HTMLDivElement>(null)
   const pillIdRef = useRef(0);
@@ -64,6 +67,7 @@ export default function PillSplitter() {
   // Track mouse position for split lines
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
+      console.log("Move Use effect");
       if (containerRef.current) {
         const rect = containerRef.current.getBoundingClientRect()
         setMousePos({
@@ -78,7 +82,9 @@ export default function PillSplitter() {
   }, [])
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
-        setDragSplit(false)
+     setStartX(e.clientX)
+  setStartY(e.clientY)
+  setIsMoved(false) 
 
     if (e.button !== 0) return // Only handle left click
     const rect = containerRef.current?.getBoundingClientRect()
@@ -118,7 +124,16 @@ export default function PillSplitter() {
   }, [pills])
 
 const handleMouseMove = useCallback((e: React.MouseEvent) => {
-  setDragSplit(true)
+    
+
+  const deltaX = Math.abs(e.clientX - startX)
+  const deltaY = Math.abs(e.clientY - startY)
+
+  // If mouse moved more than a threshold (e.g., 5px), consider it a drag
+  if (deltaX > 5 || deltaY > 5) {
+    setIsMoved(true)
+    console.log(deltaX,deltaY);
+  }
 
   if (!dragState.isDragging) return;
   
@@ -171,7 +186,7 @@ const handleMouseMove = useCallback((e: React.MouseEvent) => {
 
 
  const handleMouseUp = useCallback(() => {
-   if(dragSplit) return;
+
   if (dragState.isDragging && dragState.dragType === 'draw') {
     // Finalize the drawn pill (if any)
     setPills((prev) =>
@@ -350,7 +365,7 @@ const handleMouseMove = useCallback((e: React.MouseEvent) => {
 
 const handleClick = useCallback(
   (e: React.MouseEvent) => {
-    // Only handle single clicks for splitting (not during drag)
+    if(isMoved) return
     if (dragState.isDragging) return;
 
     const rect = containerRef.current?.getBoundingClientRect();
