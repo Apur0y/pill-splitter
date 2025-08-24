@@ -214,16 +214,16 @@ const handleMouseMove = useCallback((e: React.MouseEvent) => {
     const relativeX = splitX - pill.x;
     const relativeY = splitY - pill.y;
         
-    // Only split if the resulting parts would be large enough
+
     const canSplitVertically = relativeX >= minSize && (pill.width - relativeX) >= minSize;
     const canSplitHorizontally = relativeY >= minSize && (pill.height - relativeY) >= minSize;
         
     if (!canSplitVertically && !canSplitHorizontally) {
-      return [pill]; // Can't split, return original
+      return [pill]; 
     }
         
     if (canSplitVertically && canSplitHorizontally) {
-      // Split into 4 parts
+     
       const topLeft = {
         x: pill.x,
         y: pill.y,
@@ -433,7 +433,7 @@ const handleClick = useCallback(
         {pills.map(pill => (
           <div
             key={pill.id}
-            className="absolute border-2 border-gray-840 cursor-move"
+            className={`absolute border-2 border-gray-840 cursor-move `}
             style={{
               left: pill.x,
               top: pill.y,
